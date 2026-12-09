@@ -1,4 +1,5 @@
 name: GRID Launcher APK
+
 on:
   push:
     branches: [main, master]
@@ -10,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,20 +20,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
 
+      - name: Check Android SDK
+        run: |
+          echo "$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+
       - name: Unpack source
         run: unzip -q -o GRID-Launcher-v1-source.zip -d launcher-source
 
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-
       - name: Build APK
-        run: gradle -p launcher-source --no-daemon :app:assembleDebug
+        run: gradle -p launcher-source --no-daemon :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
